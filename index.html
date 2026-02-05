@@ -1,0 +1,641 @@
+<!-- Chosen Palette: Warm & Casual History (Warm Off-White #FDFBF7, Charcoal #2D2A26, Amber #D97706, Emerald #059669) -->
+<!-- Application Structure Plan:
+    1. Hero Section: Catchy title and hook to set the "casual/tongkrongan" tone.
+    2. Navigation: Sticky sidebar/topbar for quick jumps between the 6 evolutionary stages.
+    3. Thematic Sections (The 6 Pillars):
+       - Bahasa: Interactive Toggle (Animal Reality vs. Human Fiction).
+       - Info: Chart.js Line Chart showing Knowledge Accumulation vs. Time.
+       - Transaksi: Interactive "Promise Simulator" to demonstrate abstract value.
+       - Aturan: Chart.js Bar Chart comparing "Transaction Costs" (Anarchy vs. State).
+       - Kekuasaan: Interactive Flow Diagram (CSS-based) showing the Cycle of Power (Force -> Rules -> Legitimacy).
+       - Hoki: Canvas visualization of geographic resource distribution (Game of Chance).
+    4. Synthesis/Footer: Final takeaway summarizing the "Human = Political Animal" concept.
+    User Flow: Linear scroll with interactive stops to "prove" the concepts via data/visuals.
+-->
+<!-- Visualization & Content Choices:
+    - Bahasa: Toggle Card. Goal: Show difference between physical communication and symbolic fiction. Interaction: Click to flip reality.
+    - Info: Line Chart. Goal: Visualize how external storage (writing/language) exponentially increases survival competence. Library: Chart.js.
+    - Transaksi: Interactive Counter. Goal: Show how "Debt" creates value from nothing (future promise).
+    - Aturan: Stacked Bar Chart. Goal: Compare high "security costs" in anarchy vs "tax costs" in a state. Library: Chart.js.
+    - Kekuasaan: CSS Grid Flow. Goal: Visualize the loop of dominance. Interaction: Hover to reveal definitions. No SVG/Mermaid used.
+    - Hoki: Canvas Particle Dist. Goal: Abstractly show resource luck. Library: Vanilla Canvas API.
+-->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bongkar Rahasia Kekuasaan: Dari Bacot Jadi Negara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Patrick+Hand&family=Roboto:wght@300;400;700&display=swap');
+
+        body {
+            font-family: 'Roboto', sans-serif;
+            background-color: #FDFBF7; /* Warm Paper */
+            color: #2D2A26;
+        }
+
+        h1, h2, h3, .hand-font {
+            font-family: 'Patrick Hand', cursive; /* Casual, handwritten feel */
+        }
+
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            height: 350px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 4px 4px 0px #2D2A26;
+            border: 2px solid #2D2A26;
+            transition: transform 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-casual {
+            background-color: #D97706;
+            color: white;
+            border: 2px solid #2D2A26;
+            box-shadow: 2px 2px 0px #2D2A26;
+            transition: all 0.1s;
+        }
+        
+        .btn-casual:active {
+            transform: translate(2px, 2px);
+            box-shadow: 0px 0px 0px #2D2A26;
+        }
+
+        .marker-highlight {
+            background: linear-gradient(120deg, #fde68a 0%, #fde68a 100%);
+            background-repeat: no-repeat;
+            background-size: 100% 40%;
+            background-position: 0 80%;
+        }
+
+        /* Hide scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FDFBF7;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D97706;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="overflow-x-hidden">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full bg-[#FDFBF7] border-b-2 border-[#2D2A26] z-50 py-3 px-4 shadow-sm">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="text-xl font-bold hand-font flex items-center gap-2">
+                <i class="fas fa-crown text-amber-600"></i> Gus_adad
+            
+            </div>
+            <div class="hidden md:flex gap-4 text-sm font-bold">
+                <a href="#bahasa" class="hover:text-amber-600 cursor-pointer">1. Bahasa</a>
+                <a href="#info" class="hover:text-amber-600 cursor-pointer">2. Info</a>
+                <a href="#transaksi" class="hover:text-amber-600 cursor-pointer">3. Transaksi</a>
+                <a href="#aturan" class="hover:text-amber-600 cursor-pointer">4. Aturan</a>
+                <a href="#kekuasaan" class="hover:text-amber-600 cursor-pointer">5. Kekuasaan</a>
+            </div>
+            <button id="mobile-menu-btn" class="md:hidden text-2xl"><i class="fas fa-bars"></i></button>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden absolute top-full left-0 w-full bg-white border-b-2 border-[#2D2A26] p-4 flex flex-col gap-3 shadow-lg">
+            <a href="#bahasa" class="block p-2 hover:bg-amber-100 rounded">1. Bahasa Halu</a>
+            <a href="#info" class="block p-2 hover:bg-amber-100 rounded">2. Info & Pamer</a>
+            <a href="#transaksi" class="block p-2 hover:bg-amber-100 rounded">3. Transaksi Janji</a>
+            <a href="#aturan" class="block p-2 hover:bg-amber-100 rounded">4. Aturan Main</a>
+            <a href="#kekuasaan" class="block p-2 hover:bg-amber-100 rounded">5. Dark Side</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="min-h-screen flex flex-col justify-center items-center text-center px-4 pt-16">
+        <div class="max-w-3xl">
+            <div class="inline-block bg-amber-100 border-2 border-amber-800 rounded-full px-4 py-1 mb-4 text-amber-800 font-bold text-sm transform -rotate-2">
+                Edisi Bongkar Logika
+            </div>
+            <h1 class="text-5xl md:text-7xl font-bold mb-6 text-[#2D2A26] leading-tight">
+                Dari <span class="text-amber-600">Bacot</span> Sampai Jadi <span class="text-emerald-700">Negara</span>
+            </h1>
+            <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-2xl mx-auto leading-relaxed">
+                Gimana ceritanya manusia yang tadinya cuma mahluk hutan bisa jadi mahluk politik yang ribet? 
+                Kita bedah hubungan antara bahasa, janji palsu, jual-beli, sampe munculnya "Negara". 
+                <br><span class="font-bold text-[#2D2A26]">Spoiler: Isinya penuh halusinasi dan adu mekanik.</span>
+            </p>
+            <a href="#bahasa" class="btn-casual px-8 py-4 rounded-full text-xl font-bold inline-flex items-center gap-2">
+                Kuy Bedah! <i class="fas fa-arrow-down"></i>
+            </a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-4 pb-20 space-y-32">
+
+        <!-- 1. BAHASA -->
+        <section id="bahasa" class="scroll-mt-24">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="text-amber-600 font-bold hand-font text-2xl mb-2">Langkah 1</div>
+                    <h2 class="text-4xl font-bold mb-4">Bahasa Itu Bukan Cuma Buat Ngobrol, Bro!</h2>
+                    <p class="text-gray-700 mb-4 leading-relaxed">
+                        Kalo lu kira bedanya kita sama monyet cuma karena kita bisa ngomong, lu salah. Hewan lain juga ngomong. 
+                        Bedanya, kita punya <span class="marker-highlight font-bold">Bahasa Simbolik Rekursif</span>.
+                    </p>
+                    <p class="text-gray-700 mb-6 leading-relaxed">
+                        Kita bisa ngomongin hal yang <strong>HALU</strong> (Fiksi). Kita bisa bikin "objek" cuma dari kata-kata. 
+                        Coba deh pencet tombol di bawah buat liat bedanya realitas Monyet vs Manusia.
+                    </p>
+                    <div class="bg-amber-50 p-4 rounded border-l-4 border-amber-500 text-sm italic">
+                        "Lu gak bisa nipu monyet pake janji surga buat minta pisangnya. Tapi manusia? Gampang banget."
+                    </div>
+                </div>
+                
+                <!-- Interactive: Reality Toggle -->
+                <div class="card p-6 bg-white text-center">
+                    <h3 class="text-2xl font-bold mb-4">Simulator Realitas</h3>
+                    <div id="reality-display" class="bg-gray-100 rounded-lg p-8 mb-6 h-64 flex flex-col items-center justify-center transition-all duration-300">
+                        <i class="fas fa-lemon text-6xl text-yellow-500 mb-4"></i>
+                        <p class="text-xl font-bold">Realitas Fisik</p>
+                        <p class="text-gray-500 text-sm mt-2">"Ada Pisang = Makan. Gak Ada = Laper."</p>
+                    </div>
+                    
+                    <div class="flex justify-center gap-4">
+                        <button onclick="setReality('monkey')" class="btn-casual px-4 py-2 rounded bg-gray-200 text-gray-800 border-gray-400 hover:bg-gray-300">
+                            Mode Monyet 🐒
+                        </button>
+                        <button onclick="setReality('human')" class="btn-casual px-4 py-2 rounded bg-indigo-600 text-white border-indigo-800 hover:bg-indigo-700">
+                            Mode Manusia 🧠
+                        </button>
+                    </div>
+                    <p id="reality-context" class="mt-4 text-sm text-gray-600 font-medium">Klik tombol untuk simulasi.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. INFO -->
+        <section id="info" class="scroll-mt-24">
+            <div class="text-center mb-10">
+                <div class="text-amber-600 font-bold hand-font text-2xl mb-2">Langkah 2</div>
+                <h2 class="text-4xl font-bold mb-4">Info: Harddisk Eksternal Peradaban</h2>
+                <p class="text-gray-700 max-w-2xl mx-auto">
+                    Bahasa bikin kita bisa nyimpen info di luar otak. Monyet mati, ilmunya ilang. 
+                    Manusia mati, ilmunya diwarisin lewat tulisan. Ini namanya <strong>Akumulasi Modal Informasi</strong>.
+                </p>
+            </div>
+
+            <div class="card p-4 md:p-8">
+                <div class="flex flex-col md:flex-row justify-between items-center mb-6">
+                    <h3 class="text-xl font-bold">Grafik: Level Kepintaran Spesies vs Waktu</h3>
+                    <div class="text-sm bg-gray-100 px-3 py-1 rounded border border-gray-300">
+                        <i class="fas fa-chart-line text-blue-500"></i> Data Imajiner
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="infoChart"></canvas>
+                </div>
+                
+                <div class="mt-6 grid md:grid-cols-3 gap-4 text-sm text-center">
+                    <div class="p-3 bg-red-50 rounded border border-red-200">
+                        <strong class="block text-red-700">Tanpa Bahasa</strong>
+                        Info ilang pas individu mati. (Reset terus).
+                    </div>
+                    <div class="p-3 bg-yellow-50 rounded border border-yellow-200">
+                        <strong class="block text-yellow-700">Bahasa Lisan</strong>
+                        Info nambah dikit, tapi rawan lupa/bias.
+                    </div>
+                    <div class="p-3 bg-emerald-50 rounded border border-emerald-200">
+                        <strong class="block text-emerald-700">Bahasa Simbolik/Tulis</strong>
+                        Info numpuk eksponensial. (Harddisk Peradaban).
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. TRANSAKSI -->
+        <section id="transaksi" class="scroll-mt-24">
+            <div class="grid md:grid-cols-2 gap-12 items-center">
+                <!-- Interactive: Promise Maker -->
+                <div class="card p-6 order-2 md:order-1 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-bl">SIMULATOR EKONOMI</div>
+                    <h3 class="text-2xl font-bold mb-2">Mesin Pencetak Janji</h3>
+                    <p class="text-sm text-gray-500 mb-6">Aset lu saat ini: <span id="current-assets" class="font-bold text-emerald-600">Rp 0</span></p>
+
+                    <div class="space-y-4">
+                        <div class="flex justify-between items-center bg-gray-50 p-3 rounded border">
+                            <span>Barang Fisik (Nyata)</span>
+                            <button onclick="addAsset(1000)" class="text-xs bg-gray-200 px-2 py-1 rounded hover:bg-gray-300">+ Kerja Keras (Rp 1k)</button>
+                        </div>
+                        <div class="flex justify-between items-center bg-indigo-50 p-3 rounded border border-indigo-200">
+                            <span>Janji / Hutang (Halu)</span>
+                            <button onclick="addAsset(10000)" class="text-xs bg-indigo-500 text-white px-2 py-1 rounded hover:bg-indigo-600 font-bold">+ Tanda Tangan (Rp 10k)</button>
+                        </div>
+                    </div>
+
+                    <div class="mt-6 p-4 bg-gray-800 text-white rounded font-mono text-sm">
+                        > Log Sistem:<br>
+                        <span id="log-output" class="text-green-400">Menunggu transaksi...</span>
+                    </div>
+                </div>
+
+                <div class="order-1 md:order-2">
+                    <div class="text-amber-600 font-bold hand-font text-2xl mb-2">Langkah 3</div>
+                    <h2 class="text-4xl font-bold mb-4">Transaksi: Janji Palsu yang Sah</h2>
+                    <p class="text-gray-700 mb-4 leading-relaxed">
+                        Hewan transaksi "sekarang dan di sini". Manusia? Kita pake <strong>Waktu</strong>. 
+                        Kita kenal konsep <span class="font-bold text-indigo-600">Hutang</span>.
+                    </p>
+                    <p class="text-gray-700 mb-4 leading-relaxed">
+                        Hutang itu sebenernya cuma info soal masa depan yang diiket kata-kata manis. 
+                        Ekonomi dunia jalan karena kita saling percaya sama janji masa depan yang belum tentu kejadian.
+                    </p>
+                    <div class="bg-indigo-50 p-4 rounded border-l-4 border-indigo-500 text-sm">
+                        <strong>Fakta Gila:</strong> Lu bisa punya duit triliunan cuma modal "Surat Berharga" (Kertas doang). Kalo besok sistem hukum runtuh, kertas itu gak guna buat bungkus gorengan pun.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. ATURAN -->
+        <section id="aturan" class="scroll-mt-24">
+            <div class="text-center mb-10">
+                <div class="text-amber-600 font-bold hand-font text-2xl mb-2">Langkah 4</div>
+                <h2 class="text-4xl font-bold mb-4">Aturan: Biar Gak Capek Curigaan</h2>
+                <p class="text-gray-700 max-w-2xl mx-auto">
+                    Kenapa kita butuh aturan? Bukan karena kita baik, tapi karena <strong>Biaya Transaksi</strong> itu mahal banget kalo gak ada polisi.
+                </p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card p-6">
+                    <h3 class="text-xl font-bold mb-4 text-center">Harga 1 Porsi Cilok</h3>
+                    <div class="chart-container" style="height: 300px;">
+                        <canvas id="costChart"></canvas>
+                    </div>
+                    <p class="text-xs text-center text-gray-500 mt-2">Perbandingan komponen biaya dalam dua skenario</p>
+                </div>
+                
+                <div class="flex flex-col justify-center space-y-4">
+                    <div class="bg-red-50 p-4 rounded-lg border border-red-100">
+                        <h4 class="font-bold text-red-800 mb-1"><i class="fas fa-skull"></i> Skenario Anarki (Tanpa Aturan)</h4>
+                        <p class="text-sm text-gray-700">Lu beli cilok. Lu harus bawa pistol (biaya keamanan), bawa alat tes racun (biaya verifikasi), dan sewa preman buat nagih kembalian. <strong>Mahal & Ribet!</strong></p>
+                    </div>
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                        <h4 class="font-bold text-green-800 mb-1"><i class="fas fa-balance-scale"></i> Skenario Negara (Ada Aturan)</h4>
+                        <p class="text-sm text-gray-700">Lu beli cilok. Santai. Polisi jagain keamanan, BPOM jagain kualitas. Lu cuma bayar pajak dikit di harga ciloknya. <strong>Kepercayaan Sistemik</strong> bikin hidup murah.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. KEKUASAAN -->
+        <section id="kekuasaan" class="scroll-mt-24 bg-gray-900 text-white -mx-4 px-4 py-16 rounded-3xl relative overflow-hidden">
+            <!-- Decorative Pattern -->
+            <div class="absolute top-0 right-0 text-gray-800 text-9xl opacity-20 pointer-events-none transform translate-x-10 -translate-y-10">
+                <i class="fas fa-chess-king"></i>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="text-amber-500 font-bold hand-font text-2xl mb-2 text-center">Langkah 5</div>
+                <h2 class="text-4xl font-bold mb-8 text-center">Kekuasaan: The Dark Side</h2>
+                <p class="text-gray-300 text-center mb-12 max-w-2xl mx-auto">
+                    Aturan itu gak turun dari langit. Biasanya aturan dibikin sama yang paling jago gebuk.
+                    <br>Ini siklus setannya:
+                </p>
+
+                <!-- Flow Diagram CSS -->
+                <div class="grid md:grid-cols-3 gap-4 text-center items-stretch">
+                    <!-- Step 1 -->
+                    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-red-500 transition-colors group cursor-default">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">💪</div>
+                        <h3 class="text-xl font-bold text-red-400 mb-2">1. Dominasi</h3>
+                        <p class="text-sm text-gray-400">"Gue paling kuat/kaya. Lu nurut atau gue sikat."</p>
+                        <div class="mt-4 text-xs text-gray-500">Asal Mula</div>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="hidden md:flex items-center justify-center text-gray-600 text-2xl">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-blue-500 transition-colors group cursor-default">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">📜</div>
+                        <h3 class="text-xl font-bold text-blue-400 mb-2">2. Aturan (Hukum)</h3>
+                        <p class="text-sm text-gray-400">"Daripada capek gebukin lu tiap hari, mending lu bayar pajak rutin."</p>
+                        <div class="mt-4 text-xs text-gray-500">Formalisasi</div>
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="hidden md:flex items-center justify-center text-gray-600 text-2xl">
+                        <i class="fas fa-arrow-right"></i>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="bg-gray-800 p-6 rounded-lg border border-gray-700 hover:border-amber-500 transition-colors group cursor-default">
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform">👑</div>
+                        <h3 class="text-xl font-bold text-amber-400 mb-2">3. Legitimasi</h3>
+                        <p class="text-sm text-gray-400">"Gue berkuasa bukan karena gue mau, tapi karena Mandat Tuhan/Rakyat."</p>
+                        <div class="mt-4 text-xs text-gray-500">Dongeng Pembenar</div>
+                    </div>
+                </div>
+
+                <div class="mt-12 p-6 bg-gray-800 bg-opacity-50 rounded border border-gray-700 text-center">
+                    <p class="text-lg">
+                        <span class="font-bold text-white">Definisi Negara (Max Weber):</span><br>
+                        "Satu-satunya lembaga yang boleh pake <span class="text-red-400 font-bold">kekerasan</span> secara sah."
+                    </p>
+                    <p class="text-sm text-gray-500 mt-2">Kalo lu mukul orang = Penjara. Kalo Polisi mukul orang = Penegakan Hukum.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. HOKI (LUCK) -->
+        <section id="hoki" class="scroll-mt-24">
+             <div class="grid md:grid-cols-2 gap-12 items-center">
+                <div>
+                    <div class="text-amber-600 font-bold hand-font text-2xl mb-2">Bonus Stage</div>
+                    <h2 class="text-4xl font-bold mb-4">Gak Semuanya Rapi, Kadang Cuma Hoki</h2>
+                    <p class="text-gray-700 mb-4 leading-relaxed">
+                        Sejarah manusia itu bukan mainan SimCity yang rapi. Banyak peradaban gede lahir cuma gara-gara <strong>Hoki Geografis</strong>.
+                    </p>
+                    <p class="text-gray-700 mb-4">
+                        Kalo nenek moyang lu 'nongkrong' di daerah yang banyak gandum dan sapi, peradaban lu maju cepet. 
+                        Kalo di gurun pasir? Ya susah.
+                    </p>
+                    <button onclick="simulateResources()" class="btn-casual px-6 py-3 rounded text-lg font-bold w-full md:w-auto">
+                        <i class="fas fa-dice"></i> Uji Keberuntungan Peradaban
+                    </button>
+                </div>
+                
+                <div class="card p-4 bg-white text-center">
+                    <h3 class="text-lg font-bold mb-2">Peta Distribusi Sumber Daya (Abstrak)</h3>
+                    <div class="chart-container" style="height: 300px; background: #eee; border-radius: 8px; overflow: hidden; position: relative;">
+                        <canvas id="luckCanvas" width="600" height="300"></canvas>
+                        <div id="luck-result" class="absolute inset-0 flex items-center justify-center bg-black bg-opacity-70 text-white font-bold text-xl opacity-0 transition-opacity duration-500">
+                            <!-- Result Text -->
+                        </div>
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Titik Hijau = Subur, Coklat = Tandus. Posisi menentukan prestasi.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer / Synthesis -->
+    <footer class="bg-[#2D2A26] text-[#FDFBF7] py-16 px-4">
+        <div class="max-w-4xl mx-auto text-center">
+            <h2 class="text-3xl font-bold mb-6 hand-font text-amber-500">Sintesis Akhir: Kita Tuh Binatang Politik yang Jago Bacot</h2>
+            <div class="space-y-4 text-lg text-gray-300 leading-relaxed mb-8">
+                <p>1. <span class="text-white font-bold">Bahasa Halu</span> bikin kita bisa percaya sama hal fiksi (Uang, Negara).</p>
+                <p>2. <span class="text-white font-bold">Percaya Bareng</span> bikin kita bisa kerja sama skala massal.</p>
+                <p>3. <span class="text-white font-bold">Surplus Barang</span> bikin orang rebutan kuasa.</p>
+                <p>4. <span class="text-white font-bold">Aturan</span> dibikin penguasa biar aman & ekonomi jalan.</p>
+                <p>5. <span class="text-white font-bold">Negara</span> adalah hasil akhir dari otak tukang ngarang + nafsu berkuasa.</p>
+            </div>
+            <div class="w-24 h-1 bg-amber-600 mx-auto mb-8"></div>
+            <p class="text-sm text-gray-500 italic">
+                Dibuat berdasarkan "Analisis Kekuasaan & Bahasa". <br>
+                Jangan terlalu serius, tapi jangan lupa bayar pajak.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. BAHASA: Reality Simulator Logic ---
+        function setReality(mode) {
+            const display = document.getElementById('reality-display');
+            const context = document.getElementById('reality-context');
+            
+            if (mode === 'monkey') {
+                display.innerHTML = `
+                    <i class="fas fa-lemon text-6xl text-yellow-500 mb-4"></i>
+                    <p class="text-xl font-bold">Mode Monyet</p>
+                    <p class="text-gray-500 text-sm mt-2 text-center">"Pisang ini nyata. Gue makan.<br>Surga monyet? Apaan tuh?"</p>
+                `;
+                display.className = "bg-yellow-50 rounded-lg p-8 mb-6 h-64 flex flex-col items-center justify-center border-2 border-yellow-200";
+                context.innerText = "Hewan cuma peduli realitas fisik (Here & Now).";
+            } else {
+                display.innerHTML = `
+                    <div class="flex gap-4">
+                        <i class="fas fa-money-bill-wave text-5xl text-green-600"></i>
+                        <i class="fas fa-flag text-5xl text-red-600"></i>
+                    </div>
+                    <p class="text-xl font-bold mt-4">Mode Manusia</p>
+                    <p class="text-gray-500 text-sm mt-2 text-center">"Kertas ini bernilai (Uang).<br>Kain ini suci (Bendera).<br>Gue rela mati demi simbol."</p>
+                `;
+                display.className = "bg-indigo-50 rounded-lg p-8 mb-6 h-64 flex flex-col items-center justify-center border-2 border-indigo-200";
+                context.innerText = "Manusia hidup dalam Realitas Inter-Subjektif (Fiksi Bersama).";
+            }
+        }
+
+        // --- 2. INFO: Chart.js Line Chart ---
+        document.addEventListener("DOMContentLoaded", function() {
+            const ctxInfo = document.getElementById('infoChart').getContext('2d');
+            new Chart(ctxInfo, {
+                type: 'line',
+                data: {
+                    labels: ['Purba', 'Bahasa Lisan', 'Tulisan Awal', 'Cetak', 'Digital'],
+                    datasets: [{
+                        label: 'Kapasitas Penyimpanan Info (Unit Abstrak)',
+                        data: [5, 15, 150, 5000, 100000],
+                        borderColor: '#059669',
+                        backgroundColor: 'rgba(5, 150, 105, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.3,
+                        fill: true,
+                        pointBackgroundColor: '#FDFBF7',
+                        pointBorderColor: '#059669',
+                        pointBorderWidth: 2,
+                        pointRadius: 5
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const explanations = [
+                                        "Cuma insting.", 
+                                        "Gosip di kampung.", 
+                                        "Birokrasi Firaun.", 
+                                        "Revolusi Sains.", 
+                                        "Semua ada di Google."
+                                    ];
+                                    return explanations[context.dataIndex];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'logarithmic', // Log scale to show exponential growth
+                            display: true,
+                            grid: { color: '#e5e7eb' }
+                        },
+                        x: { grid: { display: false } }
+                    }
+                }
+            });
+
+            // --- 4. ATURAN: Chart.js Bar Chart ---
+            const ctxCost = document.getElementById('costChart').getContext('2d');
+            new Chart(ctxCost, {
+                type: 'bar',
+                data: {
+                    labels: ['Anarki (Hutan Rimba)', 'Negara (Ada Hukum)'],
+                    datasets: [
+                        {
+                            label: 'Harga Bahan Baku',
+                            data: [5000, 5000],
+                            backgroundColor: '#fbbf24' // Yellow
+                        },
+                        {
+                            label: 'Biaya Keamanan Pribadi',
+                            data: [15000, 0],
+                            backgroundColor: '#ef4444' // Red
+                        },
+                        {
+                            label: 'Pajak / PPN',
+                            data: [0, 500],
+                            backgroundColor: '#3b82f6' // Blue
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: { stacked: true },
+                        y: { 
+                            stacked: true,
+                            title: { display: true, text: 'Total Harga (Rupiah)' }
+                        }
+                    },
+                    plugins: {
+                        tooltip: {
+                            callbacks: {
+                                footer: (tooltipItems) => {
+                                    let total = 0;
+                                    tooltipItems.forEach((item) => { total += item.raw; });
+                                    return 'Total: Rp ' + total;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // --- 6. HOKI: Canvas Particle Logic ---
+            initLuckCanvas();
+        });
+
+        // --- 3. TRANSAKSI: Promise Simulator ---
+        let assets = 0;
+        function addAsset(amount) {
+            assets += amount;
+            document.getElementById('current-assets').innerText = 'Rp ' + assets.toLocaleString('id-ID');
+            
+            const log = document.getElementById('log-output');
+            if(amount === 1000) {
+                log.innerText = "+ Kerja fisik capek. Dapet 1k.";
+                log.className = "text-gray-400";
+            } else {
+                log.innerText = ">>> AJAIB! Bikin janji palsu (Hutang). Aset nambah 10k dari udara kosong!";
+                log.className = "text-emerald-400 font-bold animate-pulse";
+            }
+        }
+
+        // --- 6. HOKI: Canvas Logic ---
+        function initLuckCanvas() {
+            const canvas = document.getElementById('luckCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Draw background (Map)
+            ctx.fillStyle = '#d6d3d1'; // Default barren land
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw random "Fertile Zones"
+            for(let i=0; i<5; i++) {
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const r = 30 + Math.random() * 50;
+                
+                const grad = ctx.createRadialGradient(x, y, 5, x, y, r);
+                grad.addColorStop(0, '#86efac'); // Light green center
+                grad.addColorStop(1, 'rgba(134, 239, 172, 0)');
+                
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(x, y, r, 0, Math.PI*2);
+                ctx.fill();
+            }
+        }
+
+        function simulateResources() {
+            const canvas = document.getElementById('luckCanvas');
+            const resultDiv = document.getElementById('luck-result');
+            
+            // Randomly pick a spawn point for "Your Civilization"
+            const spawnX = Math.random() * canvas.width;
+            const spawnY = Math.random() * canvas.height;
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Draw Spawn Point
+            ctx.fillStyle = '#dc2626'; // Red dot
+            ctx.beginPath();
+            ctx.arc(spawnX, spawnY, 8, 0, Math.PI*2);
+            ctx.fill();
+            ctx.strokeStyle = 'white';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            // Check pixel color to determine luck
+            const p = ctx.getImageData(spawnX, spawnY, 1, 1).data;
+            // Green channel high = fertile
+            const isFertile = p[1] > 220; 
+            
+            resultDiv.style.opacity = '1';
+            if(isFertile) {
+                resultDiv.innerHTML = `<span class="text-green-400">JACKPOT! 🎉<br>Tanah Subur. Peradaban Lu Maju!</span>`;
+            } else {
+                resultDiv.innerHTML = `<span class="text-red-400">ZONK! 💀<br>Gurun Pasir. Lu Sibuk Cari Air, Gak Sempet Bikin Negara.</span>`;
+            }
+            
+            // Reset after 3s
+            setTimeout(() => {
+                resultDiv.style.opacity = '0';
+                initLuckCanvas(); // Redraw map
+            }, 3000);
+        }
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+    </script>
+</body>
+</html>
